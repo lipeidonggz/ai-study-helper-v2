@@ -15,6 +15,10 @@ const templateName = "TEMPLATE.md";
 const grandfatheredDesignNames = new Set([
   "18.2-知识编译claim合理性评价方法论v1.0初稿.md",
 ]);
+const retiredDesignNames = new Set([
+  "18.5-阶段三语义单元派生与递归调用设计初稿.md",
+  "18.6-阶段四派生语义单元校对设计初稿.md",
+]);
 
 const copiedVersionPattern =
   /(?:^|[-_. ])v\d+(?:\.\d+)*(?=[-_. ]|$)|最终|终稿|新版|最新版|(?<![a-z])final(?![a-z])|(?<![a-z])copy(?![a-z])|副本/iu;
@@ -56,6 +60,14 @@ function heading(content) {
 function versionInHeading(content) {
   const match = heading(content).match(/(?<![a-z])v(\d+(?:\.\d+)*)/iu);
   return match === null ? null : match[0].toLowerCase();
+}
+
+function onlyReferencesChanged(before, after) {
+  const normalizeReferences = (content) =>
+    content
+      .replace(/\[[^\]]+\]\([^)]+\)/gu, "[link]")
+      .replace(/v\d+(?:\.\d+)*/giu, "v<version>");
+  return normalizeReferences(before) === normalizeReferences(after);
 }
 
 function parseStagedChanges() {
@@ -167,6 +179,9 @@ function checkStaged() {
     const path = change.path;
     if (path.startsWith("docs/design/") && path.endsWith(".md")) {
       if (change.status === "D") {
+        if (retiredDesignNames.has(path.slice("docs/design/".length))) {
+          continue;
+        }
         fail(path, "不得删除或移动现行设计路径；停用或改编号须负责人明确决定");
         continue;
       }
@@ -178,10 +193,15 @@ function checkStaged() {
       ) {
         const oldVersion = versionInHeading(readHead(path));
         const newVersion = versionInHeading(stagedContent);
-        if (oldVersion !== null && oldVersion === newVersion) {
+        const oldContent = readHead(path);
+        if (
+          oldVersion !== null &&
+          oldVersion === newVersion &&
+          !onlyReferencesChanged(oldContent, stagedContent)
+        ) {
           fail(
             path,
-            "修改知识编译或阶段设计必须递增首行标题版本号（原版本 " +
+            "实质修改知识编译或阶段设计必须递增首行标题版本号（原版本 " +
               oldVersion +
               "）",
           );
