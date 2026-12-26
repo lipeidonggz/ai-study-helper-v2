@@ -28,6 +28,7 @@ jobs:
       - run: python -m pyright --project backend
       - run: python -m pytest backend/tests
       - run: node scripts/check-comments.mjs
+      - run: node scripts/check-doc-lifecycle.mjs --all
       - run: pnpm --dir frontend build
 
   desktop:
