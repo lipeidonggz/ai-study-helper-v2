@@ -390,9 +390,7 @@ class DeepSeekChatProvider:
                 retryable=False,
             )
         content = response.choices[0].message.content
-        reasoning_content = (
-            getattr(response.choices[0].message, "reasoning_content", None) or ""
-        )
+        reasoning_content = getattr(response.choices[0].message, "reasoning_content", None) or ""
         if not isinstance(content, str) or not content.strip():
             finish_reason = response.choices[0].finish_reason
             raise ChatProviderError(

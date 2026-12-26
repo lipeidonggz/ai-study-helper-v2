@@ -43,9 +43,7 @@ def _sha256_text(value: str) -> str:
 
 def _write_json(path: Path, value: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _write_text(path: Path, value: str) -> None:
@@ -66,9 +64,7 @@ def _load_successful_domainizations(source_run: Path) -> dict[str, str]:
         evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
         if evidence.get("status") != "succeeded":
             continue
-        payload = DomainizationPayload.model_validate_json(
-            result_path.read_text(encoding="utf-8")
-        )
+        payload = DomainizationPayload.model_validate_json(result_path.read_text(encoding="utf-8"))
         result = payload.results[0]
         results[result.local_id] = result.domainized_claim
     return results
@@ -138,14 +134,10 @@ def _attempt_evidence(
         "source_block_id": source_block_id,
         "request_sha256": _sha256_text(attempt.request_text),
         "response_sha256": (
-            _sha256_text(attempt.raw_content)
-            if attempt.raw_content is not None
-            else None
+            _sha256_text(attempt.raw_content) if attempt.raw_content is not None else None
         ),
         "call": asdict(attempt.call) if attempt.call is not None else None,
-        "result": attempt.output.model_dump(mode="json")
-        if attempt.output is not None
-        else None,
+        "result": attempt.output.model_dump(mode="json") if attempt.output is not None else None,
     }
 
 
@@ -153,9 +145,7 @@ async def run(args: argparse.Namespace) -> int:
     """Execute third-stage calls over a saved first/second-stage run."""
 
     source_run = args.source_run.resolve()
-    source_manifest = json.loads(
-        (source_run / "manifest.json").read_text(encoding="utf-8")
-    )
+    source_manifest = json.loads((source_run / "manifest.json").read_text(encoding="utf-8"))
     fixture_path = Path(str(source_manifest["fixture"]))
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     section = SourceSection.model_validate(fixture["section"])
@@ -238,15 +228,11 @@ async def run(args: argparse.Namespace) -> int:
         if attempt.raw_content is not None:
             _write_text(item_dir / "response.raw.txt", attempt.raw_content)
         if attempt.output is not None:
-            _write_json(
-                item_dir / "result.json", attempt.output.model_dump(mode="json")
-            )
+            _write_json(item_dir / "result.json", attempt.output.model_dump(mode="json"))
             rule_counts[attempt.output.split_rule] += 1
         prepared = prepared_by_id[attempt.request.local_id]
         anchor = str(prepared["source_anchors"][0])
-        evidence = _attempt_evidence(
-            attempt, prepared, blocks_by_label[anchor].source_block_id
-        )
+        evidence = _attempt_evidence(attempt, prepared, blocks_by_label[anchor].source_block_id)
         _write_json(item_dir / "evidence.json", evidence)
         evidence_rows.append(evidence)
     _write_json(run_dir / "evidence.json", {"claims": evidence_rows})
@@ -301,9 +287,7 @@ def main() -> None:
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--local-id", action="append", default=[], dest="local_ids")
     parser.add_argument("--model-id", default=DEEPSEEK_MODEL_ID)
-    parser.add_argument(
-        "--max-concurrency", type=int, default=DEFAULT_SPLIT_CONCURRENCY
-    )
+    parser.add_argument("--max-concurrency", type=int, default=DEFAULT_SPLIT_CONCURRENCY)
     args = parser.parse_args()
     if args.max_concurrency < 1:
         parser.error("--max-concurrency must be at least one")
