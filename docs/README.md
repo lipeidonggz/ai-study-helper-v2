@@ -48,6 +48,12 @@
 | [15](design/15-双分面关系知识组织模型.md) | 以知识对象域分面与关系分面组织知识库并支持找全检索 | 讨论中的候选设计 · 当前先验证关系分面 |
 | [15.1](design/15.1-关系观察轴与二级关系设计.md) | 关系观察轴、部分轴下二级关系及其验证设计 | 候选设计 · 轴线待盲审，尚未冻结 |
 | [16](design/16-使用角色驱动的领域知识组织.md) | 使用角色驱动的领域知识组织：角色任务框架、全量叶节点证据挂接、24 分支选叶和候选原文接入 | v1.0 设计基线（已确认）· 固定 15 篇证据闭环和 c13-003 端到端链路已跑通 · 默认上下文成本和回答证据选择仍待优化 |
+| [17](design/17-叶节点编译知识与混合证据检索.md) | 叶节点编译知识、知识需求、证据绑定与混合证据检索 | v0.2 设计草案 · 从会话恢复 · 16 号框架下与 18 并列的 evidence-first 独立探索路线，不受 18 约束 |
+| [18](design/18-文档知识编译与可溯源知识树图.md) | 文档知识编译的 claim-first 树图结合路线：多粒度语义单元、父项保留与递归派生、树路由、跨叶关系与可溯源知识树图 | v0.10设计草案 · 当前主线为K13阶段1→2A提议→派生→校对→源语言路由接口；2B暂缓，正式路径保留译文门禁 |
+| [18.3](design/18.3-阶段一源claim抽取设计初稿.md) | 阶段1：以原句为默认单位整理源断言，去掉非断言并合并必要依赖；含输入输出、忠实性、v1.6实验、覆盖验收与V70历史登记 | 设计草案 v0.2 · 待负责人确认 |
+| [18.4](design/18.4-阶段二源claim校对与规范化设计初稿.md) | 阶段2：两条产出要求、第一人称全局政策与2B隔离验收设计；当前仅运行2A，2A输出作为暂定父项进入主线原型 | v0.30设计修订稿 · 2B-O/C暂缓；设计保留，当前主线不调用 |
+| [18.5](design/18.5-阶段三语义单元派生与递归调用设计初稿.md) | 阶段3：语义单元派生与递归调用；只对当前父项提出候选，定义候选合同、派生关系、递归调用与停止；不负责验收或落盘 | v1.2设计草案 · 原18.1停用后顺延编号；K13暂以冻结的17条2A输出作带标记的暂定根项，真实调用待实现 |
+| [18.6](design/18.6-阶段四派生语义单元校对设计初稿.md) | 阶段4：独立核对阶段3候选是否忠于当前父项、清晰且具有使用价值；定义输入、检查、处置、宿主落盘、状态继承与验收 | v0.2设计初稿 · 与阶段3分开调用；提示词、机器合同、金标准与真实调用待实现 |
 
 01–09 已于 2026-10-20 审核，并作为当前实现基线；03 已于 2026-10-29 完成 c6、c8、c11、c13、c14 和 c15 判据修订并更新为 v0.10，09 已依据 ADR 0004 更新为 v0.4。后续修改必须保留变更原因，同时更新本索引。
 
@@ -76,6 +82,7 @@
 - [功能关系分类评审稿](development/function-relation-taxonomy-review.md)
 - [语料自发现功能关系模式简明思路](development/corpus-discovered-function-relations.md)
 - [开放关系类型发现论文中文译稿](development/references/open-relation-type-discovery-papers.md)
+- [Claimify 事实性 claim 抽取与评测论文中文译稿](development/references/claimify-factual-claim-extraction-evaluation-zh.md)
 - [对外文章草稿](publishing/README.md)
 - [对外文章写作规范](publishing/writing-guide.md)
 - [异步 GitHub 交付与依赖门禁](operations/async-github-delivery.md)
@@ -98,6 +105,7 @@
 - [0017 · 精确 block 读取与显式章节范围](decisions/0017-exact-block-read-and-explicit-section-scope.md)
 - [0018 · 引用语义支持阶段性改为软质量门禁](decisions/0018-citation-support-as-soft-quality-gate.md)
 - [0019 · 使用角色驱动的领域知识组织确立为 v1.0 设计基线](decisions/0019-role-driven-knowledge-organization-v1.md)
+- [0020 · 文档知识编译采用 claim-first 的树图结合路线（已接受）](decisions/0020-claim-first-document-knowledge-compilation.md)
 - [0008 · Harness 统一计算 Tool Observation token](decisions/0008-harness-owned-result-token-accounting.md)
 - [切片控制契约与证据包模板](development/slices/TEMPLATE.md)
 - [001 · 桌面 sidecar 最小启动链（已完成）](development/slices/001-desktop-sidecar-bootstrap.md)
@@ -257,6 +265,16 @@
 - [091 · 5.1 全量增量统一与单篇质量闭环（实现中）](development/slices/091-stage51-unified-reconciliation.md)
 - [092 · 固定 15 篇文档的全量叶节点证据挂接（已完成）](development/slices/092-15-doc-leaf-attachment.md)
 - [093 · 主 Agent 叶节点覆盖证据接入与提示词语义分层（已完成）](development/slices/093-agent-coverage-evidence-integration.md)
+- [096 · 纯源文 Claim 三阶段路线恢复（第一轮，实现中）](development/slices/096-source-claim-three-stage-recovery.md)
+- [2026-12-13 · 纯源文 claim 抽取路线演进（历史依据，从会话恢复）](development/experiments/2026-12-13-纯源文claim抽取路线演进.md)
+- [2026-12-13 · 纯源文 claim 第三阶段原子化实验（历史依据，从会话恢复）](development/experiments/2026-12-13-纯源文claim第三阶段原子化实验.md)
+- [2026-12-14 · 纯源文 claim 第三阶段独立事实提取实验（历史依据，从会话恢复）](development/experiments/2026-12-14-纯源文claim第三阶段独立事实提取实验.md)
+- [18.5 · 阶段三语义单元派生与递归调用设计 v1.2（只定义阶段3；18.1为停用的历史探索编号）](design/18.5-阶段三语义单元派生与递归调用设计初稿.md)
+- [2026-12-18 · 阶段三步骤一工作副本消歧实验记录（已终止：前置消歧路线失败）](development/experiments/2026-12-18-阶段三步骤一工作副本消歧实验初稿.md)
+- [2026-12-18 · 先结构候选再逐候选限定实验初稿（提示词待审核，未调用）](development/experiments/2026-12-18-先结构候选再逐候选限定实验初稿.md)
+- [2026-12-18 · 拆分消歧最小合并提示词 v0.5（已冻结）](development/experiments/2026-12-18-拆分消歧最小合并提示词初稿.md)
+- [2026-12-18 · 逐候选消歧实验记录（v0.17 已验收基线，含全量 token 与稳定性探针）](development/experiments/2026-12-18-逐候选消歧提示词初稿.md)
+- [2026-12-18 · 整章先行消歧再抽取实验记录（已否决的失败探索）](development/experiments/2026-12-18-整章先行消歧再抽取实验记录.md)
 - [009 · 用户模型设置人工验收清单（已完成）](development/manual-tests/009-model-settings.md)
 - [076–080 · Profile 抽取功能批次验收（已完成）](development/manual-tests/076-078-profile-extraction-workflow.md)
 
