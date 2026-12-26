@@ -57,6 +57,7 @@ class ChatCompletionResult:
     output_tokens: int
     cache_hit_tokens: int = 0
     cache_miss_tokens: int = 0
+    reasoning_content: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -277,7 +278,10 @@ class DeepSeekChatProvider:
         api_key: str | None,
         *,
         profile: ChatProviderProfile | None = None,
+        request_timeout_seconds: float = DEEPSEEK_REQUEST_TIMEOUT_SECONDS,
     ) -> None:
+        if request_timeout_seconds <= 0:
+            raise ValueError("request_timeout_seconds must be positive")
         self._api_key = api_key or ""
         self._profile = profile or ChatProviderProfile(
             provider="deepseek",
@@ -291,7 +295,7 @@ class DeepSeekChatProvider:
             AsyncOpenAI(
                 api_key=self._api_key,
                 base_url=self.profile.base_url,
-                timeout=DEEPSEEK_REQUEST_TIMEOUT_SECONDS,
+                timeout=request_timeout_seconds,
                 max_retries=0,
             )
             if self._api_key.strip()
@@ -386,6 +390,9 @@ class DeepSeekChatProvider:
                 retryable=False,
             )
         content = response.choices[0].message.content
+        reasoning_content = (
+            getattr(response.choices[0].message, "reasoning_content", None) or ""
+        )
         if not isinstance(content, str) or not content.strip():
             finish_reason = response.choices[0].finish_reason
             raise ChatProviderError(
@@ -407,6 +414,7 @@ class DeepSeekChatProvider:
             )
         return ChatCompletionResult(
             content=content,
+            reasoning_content=reasoning_content,
             request_id=request_id,
             actual_model_id=response.model,
             finish_reason=response.choices[0].finish_reason,

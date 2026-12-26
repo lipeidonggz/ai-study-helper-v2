@@ -1,0 +1,48 @@
+{
+  "schema_version": "source-claim-fixture-v1",
+  "case_id": "K13",
+  "provenance": {
+    "recovered_from": "2026-12-12-v49-20-run-claims.md",
+    "old_snapshot_id": "s_6b787258ba7d700c",
+    "old_document_id": "doc_7f36f426b84f40eb9439acaad4949e32",
+    "old_block_indexes": [
+      16,
+      17,
+      18
+    ],
+    "new_corpus_id": "recollect-15-20261217",
+    "new_raw_html_sha256": "a991be986d7c5b1afe96f6784606ddc3d0b50b1e66dc33423e0ea94701090007",
+    "new_source_url": "https://www.anthropic.com/research/multi-agent-research-system",
+    "v70_prompt_sha256": "9ec36473eccde269888cc4c5b5dec1b467f211ed4d886673e45645078b65f635",
+    "v70_request_sha256": "5d7e169a6d9d897f0b0f9798b9fbc5f9ddb997dc5f1d56d622f6ea467473e6c5"
+  },
+  "section": {
+    "section_path": [
+      "How we built our multi-agent research system",
+      "Production reliability and engineering challenges"
+    ],
+    "section_title": "Production reliability and engineering challenges",
+    "author": "Anthropic",
+    "published_date": "2025-06-13",
+    "blocks": [
+      {
+        "label": "1",
+        "text": "In traditional software, a bug might break a feature, degrade performance, or cause outages. In agentic systems, minor changes cascade into large behavioral changes, which makes it remarkably difficult to write code for complex agents that must maintain state in a long-running process.\nAgents are stateful and errors compound. Agents can run for long periods of time, maintaining state across many tool calls. This means we need to durably execute code and handle errors along the way. Without effective mitigations, minor system failures can be catastrophic for agents. When errors occur, we can't just restart from the beginning: restarts are expensive and frustrating for users. Instead, we built systems that can resume from where the agent was when the errors occurred. We also use the model’s intelligence to handle issues gracefully: for instance, letting the agent know when a tool is failing and letting it adapt works surprisingly well. We combine the adaptability of AI agents built on Claude with deterministic safeguards like retry logic and regular checkpoints.",
+        "source_block_id": "D01#b00016",
+        "source_block_index": 16
+      },
+      {
+        "label": "2",
+        "text": "Debugging benefits from new approaches. Agents make dynamic decisions and are non-deterministic between runs, even with identical prompts. This makes debugging harder. For instance, users would report agents “not finding obvious information,” but we couldn't see why. Were the agents using bad search queries? Choosing poor sources? Hitting tool failures? Adding full production tracing let us diagnose why agents failed and fix issues systematically. Beyond standard observability, we monitor agent decision patterns and interaction structures—all without monitoring the contents of individual conversations, to maintain user privacy. This high-level observability helped us diagnose root causes, discover unexpected behaviors, and fix common failures.\nDeployment needs careful coordination. Agent systems are highly stateful webs of prompts, tools, and execution logic that run almost continuously. This means that whenever we deploy updates, agents might be anywhere in their process. We therefore need to prevent our well-meaning code changes from breaking existing agents. We can’t update every agent to the new version at the same time. Instead, we use rainbow deployments to avoid disrupting running agents, by gradually shifting traffic from old to new versions while keeping both running simultaneously.",
+        "source_block_id": "D01#b00017",
+        "source_block_index": 17
+      },
+      {
+        "label": "3",
+        "text": "Synchronous execution creates bottlenecks. Currently, our lead agents execute subagents synchronously, waiting for each set of subagents to complete before proceeding. This simplifies coordination, but creates bottlenecks in the information flow between agents. For instance, the lead agent can’t steer subagents, subagents can’t coordinate, and the entire system can be blocked while waiting for a single subagent to finish searching. Asynchronous execution would enable additional parallelism: agents working concurrently and creating new subagents when needed. But this asynchronicity adds challenges in result coordination, state consistency, and error propagation across the subagents. As models can handle longer and more complex research tasks, we expect the performance gains will justify the complexity.",
+        "source_block_id": "D01#b00018",
+        "source_block_index": 18
+      }
+    ]
+  }
+}

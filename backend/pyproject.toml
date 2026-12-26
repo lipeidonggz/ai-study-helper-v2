@@ -53,6 +53,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "D101", "D102", "D103"]
 "migrations/**" = ["D101", "D102", "D103"]
 "tests/**" = ["D101", "D102", "D103"]
 "app/agent/prompt.py" = ["E501"]
+"app/knowledge_compilation/prompts.py" = ["E501", "E101"]
 
 [tool.pyright]
 include = ["app"]
